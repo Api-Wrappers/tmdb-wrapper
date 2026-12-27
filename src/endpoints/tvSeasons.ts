@@ -1,253 +1,179 @@
-import {
-	type AggregateCredits,
-	type AppendToResponse,
-	type AppendToResponseTvSeasonKey,
-	BaseEndpoint,
-	type ChangeOption,
-	type Changes,
-	type Credits,
-	type ExternalIds,
-	type Images,
-	type LanguageOption,
-	type SeasonDetails,
-	type SeasonSelection,
-	type Translations,
-	type TvSeasonAccountStateOptions,
-	type TvSeasonAccountStates,
-	type TvSeasonChangeValue,
-	type TvSeasonImageSearchOptions,
-	type TvSeasonVideoSearchOptions,
-	type Videos,
-	type WatchProviders,
-} from "../@types";
-import { csv, type RequestConfig, withQuery } from "../utils";
+import type {
+	AggregateCredits,
+	AnySessionOptions,
+	ChangeOptions,
+	Changes,
+	Credits,
+	DetailsOptions,
+	ImageOptions,
+	LanguageOptions,
+	ResultsOf,
+	SeasonAccountState,
+	SeasonAppends,
+	SeasonDetails,
+	SeasonExternalIds,
+	SeasonImages,
+	SeasonTranslationData,
+	TMDBRequestOptions,
+	Translations,
+	TvShowAppends,
+	TvShowDetails,
+	VideoOptions,
+	Videos,
+	WatchProviders,
+	WithAppends,
+} from "../types";
+import { Endpoint } from "./Endpoint";
 
-const BASE_SEASON = (seasonSelection: SeasonSelection): string => {
-	return `/tv/${seasonSelection.tvShowID}/season/${seasonSelection.seasonNumber}`;
-};
+/** TMDB's limit on `append_to_response`. */
+const MAX_APPENDS = 20;
 
-/**
- * Represents an endpoint for accessing TV season-related information.
- */
-export class TvSeasonsEndpoint extends BaseEndpoint {
-	/**
-	 * Retrieves details of a specific TV season asynchronously.
-	 *
-	 * @param {SeasonSelection} seasonSelection - The selection criteria for the
-	 * TV season.
-	 * @param {AppendToResponseTvSeasonKey[]} [appendToResponse] - Additional
-	 * data to append to the response.
-	 * @param {LanguageOption} [options] - Optional parameters for specifying the
-	 * language.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<AppendToResponse<SeasonDetails, T, "tvSeason">>} A
-	 * Promise that resolves with the details of the TV season.
-	 */
-	details<T extends AppendToResponseTvSeasonKey[] | undefined>(
-		seasonSelection: SeasonSelection,
-		appendToResponse?: T,
-		options?: LanguageOption,
-		request?: RequestConfig,
-	): Promise<AppendToResponse<SeasonDetails, T, "tvSeason">> {
-		const query = {
-			append_to_response: csv(appendToResponse),
-			...options,
-		};
+export interface SeasonSelection {
+	tvShowID: number;
+	seasonNumber: number;
+}
 
-		return this.api.get<AppendToResponse<SeasonDetails, T, "tvSeason">>(
-			BASE_SEASON(seasonSelection),
-			withQuery(query, request),
-		);
+const seasonPath = ({ tvShowID, seasonNumber }: SeasonSelection) =>
+	`/tv/${tvShowID}/season/${seasonNumber}`;
+
+/** TV seasons. */
+export class TvSeasonsEndpoint extends Endpoint {
+	/** Pass `append` to load more in the same request. The result type follows. */
+	details<const TKey extends keyof SeasonAppends = never>(
+		season: SeasonSelection,
+		options?: DetailsOptions<TKey>,
+	): Promise<WithAppends<SeasonDetails, SeasonAppends, TKey>> {
+		return this.http.send("GET", seasonPath(season), {
+			options,
+			defaults: ["language"],
+		});
 	}
 
 	/**
-	 * Retrieves aggregate credits for a specific TV season asynchronously.
-	 *
-	 * @param {SeasonSelection} seasonSelection - The selection criteria for the
-	 * TV season.
-	 * @param {LanguageOption} [options] - Optional parameters for specifying the
-	 * language.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<AggregateCredits>} A Promise that resolves with the
-	 * aggregate credits for the TV season.
+	 * Loads several seasons with one request per 20, in the order asked for.
+	 * Seasons the show doesn't have are left out.
 	 */
-	aggregateCredits(
-		seasonSelection: SeasonSelection,
-		options?: LanguageOption,
-		request?: RequestConfig,
-	): Promise<AggregateCredits> {
-		return this.api.get<AggregateCredits>(
-			`${BASE_SEASON(seasonSelection)}/aggregate_credits`,
-			withQuery(options, request),
+	async many(
+		tvShowID: number,
+		seasonNumbers: readonly number[],
+		options?: LanguageOptions,
+	): Promise<SeasonDetails[]> {
+		const batches = Array.from(
+			{ length: Math.ceil(seasonNumbers.length / MAX_APPENDS) },
+			(_, index) =>
+				seasonNumbers.slice(index * MAX_APPENDS, (index + 1) * MAX_APPENDS),
 		);
+		const seasons = await Promise.all(
+			batches.map((batch) => this.batch(tvShowID, batch, options)),
+		);
+		return seasons.flat();
 	}
 
-	/**
-	 * Retrieves changes related to a specific TV season asynchronously.
-	 *
-	 * @param {number} seasonId - The ID of the TV season.
-	 * @param {ChangeOption} [options] - Optional parameters for specifying
-	 * changes.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<Changes<TvSeasonChangeValue>>} A Promise that resolves
-	 * with the changes related to the TV season.
-	 */
-	changes(
-		seasonId: number,
-		options?: ChangeOption,
-		request?: RequestConfig,
-	): Promise<Changes<TvSeasonChangeValue>> {
-		return this.api.get<Changes<TvSeasonChangeValue>>(
-			`/tv/season/${seasonId}/changes`,
-			withQuery(options, request),
-		);
+	private async batch(
+		tvShowID: number,
+		seasonNumbers: readonly number[],
+		options?: LanguageOptions,
+	): Promise<SeasonDetails[]> {
+		const append = seasonNumbers.map((number) => `season/${number}` as const);
+		const withSeasons: DetailsOptions<string> = { ...options, append };
+		const show = await this.http.send<
+			WithAppends<TvShowDetails, TvShowAppends, `season/${number}`>
+		>("GET", `/tv/${tvShowID}`, {
+			options: withSeasons,
+			defaults: ["language"],
+		});
+		return append.flatMap((key) => {
+			const season = show[key];
+			// TMDB leaves the id out of appended seasons.
+			const id = show.seasons.find(
+				({ season_number }) => season_number === season?.season_number,
+			)?.id;
+			return season && id !== undefined ? [{ ...season, id }] : [];
+		});
 	}
 
-	/**
-	 * Retrieves credits for a specific TV season asynchronously.
-	 *
-	 * @param {SeasonSelection} seasonSelection - The selection criteria for the
-	 * TV season.
-	 * @param {LanguageOption} [options] - Optional parameters for specifying the
-	 * language.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<Credits>} A Promise that resolves with the credits for
-	 * the TV season.
-	 */
-	credits(
-		seasonSelection: SeasonSelection,
-		options?: LanguageOption,
-		request?: RequestConfig,
-	): Promise<Credits> {
-		return this.api.get<Credits>(
-			`${BASE_SEASON(seasonSelection)}/credits`,
-			withQuery(options, request),
-		);
-	}
-
-	/**
-	 * Retrieves external IDs for a specific TV season asynchronously.
-	 *
-	 * @param {SeasonSelection} seasonSelection - The selection criteria for the
-	 * TV season.
-	 * @param {LanguageOption} [options] - Optional parameters for specifying the
-	 * language.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<ExternalIds>} A Promise that resolves with the external
-	 * IDs for the TV season.
-	 */
-	externalIds(
-		seasonSelection: SeasonSelection,
-		options?: LanguageOption,
-		request?: RequestConfig,
-	): Promise<ExternalIds> {
-		return this.api.get<ExternalIds>(
-			`${BASE_SEASON(seasonSelection)}/external_ids`,
-			withQuery(options, request),
-		);
-	}
-
-	/**
-	 * Retrieves images for a specific TV season asynchronously.
-	 *
-	 * @param {SeasonSelection} seasonSelection - The selection criteria for the
-	 * TV season.
-	 * @param {TvSeasonImageSearchOptions} [options] - Optional parameters for
-	 * specifying image search options.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<Images>} A Promise that resolves with the images for the
-	 * TV season.
-	 */
-	images(
-		seasonSelection: SeasonSelection,
-		options?: TvSeasonImageSearchOptions,
-		request?: RequestConfig,
-	): Promise<Images> {
-		const query = {
-			include_image_language: csv(options?.include_image_language),
-			language: options?.language,
-		};
-
-		return this.api.get<Images>(
-			`${BASE_SEASON(seasonSelection)}/images`,
-			withQuery(query, request),
-		);
-	}
-
-	/**
-	 * Retrieves videos for a specific TV season asynchronously.
-	 *
-	 * @param {SeasonSelection} seasonSelection - The selection criteria for the
-	 * TV season.
-	 * @param {TvSeasonVideoSearchOptions} [options] - Optional parameters for
-	 * specifying video search options.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<Videos>} A Promise that resolves with the videos for the
-	 * TV season.
-	 */
-	videos(
-		seasonSelection: SeasonSelection,
-		options?: TvSeasonVideoSearchOptions,
-		request?: RequestConfig,
-	): Promise<Videos> {
-		const query = {
-			include_video_language: csv(options?.include_video_language),
-			language: options?.language,
-		};
-
-		return this.api.get<Videos>(
-			`${BASE_SEASON(seasonSelection)}/videos`,
-			withQuery(query, request),
-		);
-	}
-
-	/**
-	 * Retrieves translations for a specific TV season asynchronously.
-	 *
-	 * @param {SeasonSelection} seasonSelection - The selection criteria for the
-	 * TV season.
-	 * @param {LanguageOption} [options] - Optional parameters for specifying the
-	 * language.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<Translations>} A Promise that resolves with the
-	 * translations for the TV season.
-	 */
-	translations(
-		seasonSelection: SeasonSelection,
-		options?: LanguageOption,
-		request?: RequestConfig,
-	): Promise<Translations> {
-		return this.api.get<Translations>(
-			`${BASE_SEASON(seasonSelection)}/translations`,
-			withQuery(options, request),
-		);
-	}
-
-	/**
-	 * Retrieves account states for all episodes in a TV season.
-	 */
+	/** The signed-in user's ratings for each episode. */
 	accountStates(
-		seasonSelection: SeasonSelection,
-		options?: TvSeasonAccountStateOptions,
-		request?: RequestConfig,
-	): Promise<TvSeasonAccountStates> {
-		return this.api.get<TvSeasonAccountStates>(
-			`${BASE_SEASON(seasonSelection)}/account_states`,
-			withQuery(options, request),
-		);
+		season: SeasonSelection,
+		options?: AnySessionOptions,
+	): Promise<ResultsOf<SeasonAccountState>> {
+		return this.http.send("GET", `${seasonPath(season)}/account_states`, {
+			options,
+			defaults: ["anySession"],
+		});
 	}
 
-	/**
-	 * Retrieves watch providers for a TV season.
-	 */
+	/** Cast and crew of every episode, with episode counts. */
+	aggregateCredits(
+		season: SeasonSelection,
+		options?: LanguageOptions,
+	): Promise<AggregateCredits> {
+		return this.http.send("GET", `${seasonPath(season)}/aggregate_credits`, {
+			options,
+			defaults: ["language"],
+		});
+	}
+
+	/** Recent edits. Takes the `id` of the season, not its number. */
+	changes(seasonId: number, options?: ChangeOptions): Promise<Changes> {
+		return this.http.send("GET", `/tv/season/${seasonId}/changes`, { options });
+	}
+
+	/** Regular cast and crew. */
+	credits(
+		season: SeasonSelection,
+		options?: LanguageOptions,
+	): Promise<Credits> {
+		return this.http.send("GET", `${seasonPath(season)}/credits`, {
+			options,
+			defaults: ["language"],
+		});
+	}
+
+	/** Ids on TheTVDB, Wikidata, and Freebase. */
+	externalIds(
+		season: SeasonSelection,
+		options?: TMDBRequestOptions,
+	): Promise<SeasonExternalIds> {
+		return this.http.send("GET", `${seasonPath(season)}/external_ids`, {
+			options,
+		});
+	}
+
+	/** Posters. Every language unless you pass one. */
+	images(
+		season: SeasonSelection,
+		options?: ImageOptions,
+	): Promise<SeasonImages> {
+		return this.http.send("GET", `${seasonPath(season)}/images`, { options });
+	}
+
+	/** Names and overviews in every language. */
+	translations(
+		season: SeasonSelection,
+		options?: TMDBRequestOptions,
+	): Promise<Translations<SeasonTranslationData>> {
+		return this.http.send("GET", `${seasonPath(season)}/translations`, {
+			options,
+		});
+	}
+
+	/** Trailers, teasers, and clips. */
+	videos(season: SeasonSelection, options?: VideoOptions): Promise<Videos> {
+		return this.http.send("GET", `${seasonPath(season)}/videos`, {
+			options,
+			defaults: ["language"],
+		});
+	}
+
+	/** Where to watch, by country. Data by JustWatch, which must be credited. */
 	watchProviders(
-		seasonSelection: SeasonSelection,
-		options?: LanguageOption,
-		request?: RequestConfig,
+		season: SeasonSelection,
+		options?: LanguageOptions,
 	): Promise<WatchProviders> {
-		return this.api.get<WatchProviders>(
-			`${BASE_SEASON(seasonSelection)}/watch/providers`,
-			withQuery(options, request),
-		);
+		return this.http.send("GET", `${seasonPath(season)}/watch/providers`, {
+			options,
+			defaults: ["language"],
+		});
 	}
 }

@@ -1,43 +1,46 @@
 # Error Handling
 
-Requests use `@api-wrappers/api-core` for transport, retries, timeouts, and errors.
-Failed HTTP responses throw `ApiError` or one of its subclasses.
+Failed requests throw errors that keep the HTTP status and TMDB's explanation. Check them with guards, which also work when two copies of the library are installed.
 
-The wrapper re-exports the api-core error classes, guards, and commonly used request/response types, so applications do not need to import the transport dependency directly.
-
-## Basic Usage
-
-```typescript
-import { ApiError, TMDB } from "@api-wrappers/tmdb-wrapper";
-
-const tmdb = new TMDB(process.env.TMDB_ACCESS_TOKEN!);
+```ts
+import {
+  getTMDBStatusCode,
+  isApiError,
+  isAuthError,
+  isNotFoundError,
+  isRateLimitError,
+  isTimeoutError,
+} from "@api-wrappers/tmdb-wrapper";
 
 try {
-	await tmdb.movies.details(99999999);
-} catch (err) {
-	if (err instanceof ApiError) {
-		console.error(`TMDB error ${err.status}: ${err.message}`);
-		console.error(err.responseBody);
-	}
+  await tmdb.movies.details(550);
+} catch (error) {
+  if (isNotFoundError(error)) {
+    console.log("No such movie");
+  } else if (isAuthError(error)) {
+    console.error("Check TMDB_ACCESS_TOKEN");
+  } else if (isRateLimitError(error)) {
+    console.warn(`Rate limited, retry in ${error.retryAfterMs ?? "a few"} ms`);
+  } else if (isTimeoutError(error)) {
+    console.warn("TMDB took too long");
+  } else if (isApiError(error)) {
+    console.error(error.status, getTMDBStatusCode(error), error.message);
+  } else {
+    throw error;
+  }
 }
 ```
 
-## Automatic Retries
+| Error | When | Extra |
+|---|---|---|
+| `AuthError` | TMDB rejected the credentials or the session, or the constructor was given none | `status` |
+| `NotFoundError` | TMDB answered 404 | `status` |
+| `RateLimitError` | TMDB answered 429 and the retries ran out | `retryAfterMs` |
+| `ApiError` | Any other failed response. The errors above extend it. | `status`, `responseBody` |
+| `TimeoutError` | `timeoutMs` or `deadlineMs` ran out | |
 
-The client automatically retries on transient errors before throwing:
+`isApiCoreError()` matches all of them. A network failure is the error `fetch` threw, and a cancelled call throws your signal's reason.
 
-| Status | Retried? |
-|--------|----------|
-| 429 Too Many Requests | Yes — respects `Retry-After` header |
-| 502 Bad Gateway | Yes |
-| 503 Service Unavailable | Yes |
-| 504 Gateway Timeout | Yes |
-| 4xx (other) | No |
+`getTMDBStatusCode()` gives TMDB's own code, which says more than the HTTP status. [TMDB lists them all](https://developer.themoviedb.org/docs/errors).
 
-The wrapper configures TMDB clients with `maxAttempts: 3`, `delayMs: 300`, `jitter: false`, and retriable status codes `[429, 502, 503, 504]`. `maxAttempts` includes the first request, so this means up to two retries after the initial attempt.
-
-Override retries globally via the constructor `client.retry` option. Override timeouts globally with `client.timeoutMs` or per request via [RequestConfig](./request-config.md).
-
-## No Authentication
-
-If no API key or access token is provided, `ApiError` is thrown immediately with `status: 0` before any network request is made.
+See [Authentication](./authentication.md#credentials-are-rejected) when credentials are rejected, and [Requests](./requests.md#retries) for what is retried.

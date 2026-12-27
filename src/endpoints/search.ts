@@ -1,147 +1,69 @@
-import {
-	BaseEndpoint,
-	type Collection,
-	type CollectionSearchOptions,
-	type Company,
-	type Movie,
-	type MovieSearchOptions,
-	type MultiSearchOptions,
-	type MultiSearchResult,
-	type PeopleSearchOptions,
-	type Person,
-	type Search,
-	type SearchOptions,
-	type TV,
-	type TvSearchOptions,
-} from "../@types";
-import { type RequestConfig, withQuery } from "../utils";
+import type {
+	Collection,
+	CollectionSearchOptions,
+	Company,
+	Keyword,
+	MediaResult,
+	MediaSearchOptions,
+	Movie,
+	MovieSearchOptions,
+	Page,
+	Person,
+	SearchOptions,
+	TV,
+	TvSearchOptions,
+} from "../types";
+import { Endpoint } from "./Endpoint";
 
-const BASE_SEARCH = "/search";
-
-/**
- * Represents an endpoint for performing various search operations.
- */
-export class SearchEndpoint extends BaseEndpoint {
-	/**
-	 * Searches for companies asynchronously.
-	 *
-	 * @param {SearchOptions} options - The search options.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<Search<Company>>} A Promise that resolves with the
-	 * search results for companies.
-	 */
-	companies(
-		options: SearchOptions,
-		request?: RequestConfig,
-	): Promise<Search<Company>> {
-		return this.api.get<Search<Company>>(
-			`${BASE_SEARCH}/company`,
-			withQuery(options, request),
-		);
+/** Search by name. */
+export class SearchEndpoint extends Endpoint {
+	/** Movie collections. */
+	collections(options: CollectionSearchOptions): Promise<Page<Collection>> {
+		return this.http.send("GET", "/search/collection", {
+			options,
+			defaults: ["language", "region"],
+		});
 	}
 
-	/**
-	 * Searches for collections asynchronously.
-	 *
-	 * @param {CollectionSearchOptions} options - The search options.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<Search<Collection>>} A Promise that resolves with the
-	 * search results for collections.
-	 */
-	collections(
-		options: CollectionSearchOptions,
-		request?: RequestConfig,
-	): Promise<Search<Collection>> {
-		return this.api.get<Search<Collection>>(
-			`${BASE_SEARCH}/collection`,
-			withQuery(options, request),
-		);
+	/** Production companies. */
+	companies(options: SearchOptions): Promise<Page<Company>> {
+		return this.http.send("GET", "/search/company", { options });
 	}
 
-	/**
-	 * Searches for keywords asynchronously.
-	 *
-	 * @param {SearchOptions} options - The search options.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<Search<{ id: string; name: string }>>} A Promise that
-	 * resolves with the search results for keywords.
-	 */
-	keywords(
-		options: SearchOptions,
-		request?: RequestConfig,
-	): Promise<Search<{ id: string; name: string }>> {
-		return this.api.get<Search<{ id: string; name: string }>>(
-			`${BASE_SEARCH}/keyword`,
-			withQuery(options, request),
-		);
+	/** Keywords. */
+	keywords(options: SearchOptions): Promise<Page<Keyword>> {
+		return this.http.send("GET", "/search/keyword", { options });
 	}
 
-	/**
-	 * Searches for movies asynchronously.
-	 *
-	 * @param {MovieSearchOptions} options - The search options.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<Search<Movie>>} A Promise that resolves with the search
-	 * results for movies.
-	 */
-	movies(
-		options: MovieSearchOptions,
-		request?: RequestConfig,
-	): Promise<Search<Movie>> {
-		return this.api.get<Search<Movie>>(
-			`${BASE_SEARCH}/movie`,
-			withQuery(options, request),
-		);
+	/** Movies, by original, translated, or alternative title. */
+	movies(options: MovieSearchOptions): Promise<Page<Movie>> {
+		return this.http.send("GET", "/search/movie", {
+			options,
+			defaults: ["language", "region"],
+		});
 	}
 
-	/**
-	 * Searches for people asynchronously.
-	 *
-	 * @param {PeopleSearchOptions} options - The search options.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<Search<Person>>} A Promise that resolves with the search
-	 * results for people.
-	 */
-	people(
-		options: PeopleSearchOptions,
-		request?: RequestConfig,
-	): Promise<Search<Person>> {
-		return this.api.get<Search<Person>>(
-			`${BASE_SEARCH}/person`,
-			withQuery(options, request),
-		);
+	/** Movies, shows, and people in one list. */
+	multi(options: MediaSearchOptions): Promise<Page<MediaResult>> {
+		return this.http.send("GET", "/search/multi", {
+			options,
+			defaults: ["language"],
+		});
 	}
 
-	/**
-	 * Searches for TV shows asynchronously.
-	 *
-	 * @param {TvSearchOptions} options - The search options.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<Search<TV>>} A Promise that resolves with the search
-	 * results for TV shows.
-	 */
-	tv(options: TvSearchOptions, request?: RequestConfig): Promise<Search<TV>> {
-		return this.api.get<Search<TV>>(
-			`${BASE_SEARCH}/tv`,
-			withQuery(options, request),
-		);
+	/** People. */
+	people(options: MediaSearchOptions): Promise<Page<Person>> {
+		return this.http.send("GET", "/search/person", {
+			options,
+			defaults: ["language"],
+		});
 	}
 
-	/**
-	 * Performs a multi-search asynchronously.
-	 *
-	 * @param {MultiSearchOptions} options - The search options.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<Search<MultiSearchResult>>} A Promise that resolves with
-	 * the multi-search results.
-	 */
-	multi(
-		options: MultiSearchOptions,
-		request?: RequestConfig,
-	): Promise<Search<MultiSearchResult>> {
-		return this.api.get<Search<MultiSearchResult>>(
-			`${BASE_SEARCH}/multi`,
-			withQuery(options, request),
-		);
+	/** TV shows, by original, translated, or alternative name. */
+	tv(options: TvSearchOptions): Promise<Page<TV>> {
+		return this.http.send("GET", "/search/tv", {
+			options,
+			defaults: ["language"],
+		});
 	}
 }

@@ -1,21 +1,17 @@
 # Runtime Support
 
-`@api-wrappers/tmdb-wrapper` ships ESM, CommonJS, and TypeScript declaration entry points.
+| | |
+|---|---|
+| Node.js | 22 or newer. Tested on 22, 24, and 26. |
+| Bun | Current releases |
+| Browsers | Current releases, through [your own server](./authentication.md#in-a-browser) |
 
-## Supported runtimes
+The package has ESM and CommonJS builds with type declarations. Every change is tested by installing the packed package in an empty project and running it with `import`, with `require`, and on Bun.
 
-The package supports Node.js 22 and Node.js 24, plus current Bun releases. CI installs the packed npm tarball into clean consumer projects and verifies ESM imports, CommonJS `require`, and Bun imports.
-
-Older Node.js releases are not supported. They are end-of-life and may lack runtime APIs required by the default HTTP transport.
-
-## Package formats
-
-```typescript
+```ts
 import { TMDB } from "@api-wrappers/tmdb-wrapper";
 ```
 
-```javascript
+```js
 const { TMDB } = require("@api-wrappers/tmdb-wrapper");
 ```
-
-The package also exports its own `package.json` for tooling that needs package metadata.

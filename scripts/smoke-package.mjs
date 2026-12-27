@@ -1,23 +1,53 @@
+/** Installs the packed package in an empty project and runs it on Node and Bun. */
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 
-const root = process.cwd();
-const temporaryRoot = mkdtempSync(join(tmpdir(), "tmdb-wrapper-package-"));
+// npm and bun are `.cmd` files on Windows, which only start through a shell.
+const shell = process.platform === "win32";
+const consumer = mkdtempSync(join(tmpdir(), "tmdb-wrapper-"));
+const run = (command, args) =>
+	execFileSync(command, args, { cwd: consumer, stdio: "inherit", shell });
+
+const useClient = `
+const client = new TMDB({
+	accessToken: "test-token",
+	fetch: async () => Response.json({ title: "Fight Club" }),
+});
+const movie = client.movies.details(550).then((movie) => {
+	if (movie.title !== "Fight Club") throw new Error("Unexpected response");
+	return client.dispose();
+});
+`;
 
 try {
-	const output = execFileSync("npm", ["pack", "--json", "--pack-destination", temporaryRoot], { cwd: root, encoding: "utf8" });
+	const output = execFileSync(
+		"npm",
+		[
+			"pack",
+			"--json",
+			"--pack-destination",
+			shell ? `"${consumer}"` : consumer,
+		],
+		{ encoding: "utf8", shell },
+	);
 	const [{ filename }] = JSON.parse(output);
-	const tarball = resolve(temporaryRoot, filename);
-	const consumer = join(temporaryRoot, "consumer");
-	mkdirSync(consumer);
-	writeFileSync(join(consumer, "package.json"), JSON.stringify({ name: "tmdb-wrapper-smoke", private: true, type: "module" }));
-	execFileSync("npm", ["install", "--ignore-scripts", tarball], { cwd: consumer, stdio: "inherit" });
-	writeFileSync(join(consumer, "esm.mjs"), 'import { TMDB } from "@api-wrappers/tmdb-wrapper";\nconst client = new TMDB("test-token");\nif (!client.movies || !client.tvShows) throw new Error("ESM smoke failed");\n');
-	writeFileSync(join(consumer, "cjs.cjs"), 'const { TMDB } = require("@api-wrappers/tmdb-wrapper");\nconst client = new TMDB("test-token");\nif (!client.movies || !client.tvShows) throw new Error("CJS smoke failed");\n');
-	execFileSync(process.execPath, ["esm.mjs"], { cwd: consumer, stdio: "inherit" });
-	execFileSync(process.execPath, ["cjs.cjs"], { cwd: consumer, stdio: "inherit" });
+
+	writeFileSync(join(consumer, "package.json"), '{ "private": true }');
+	writeFileSync(
+		join(consumer, "esm.mjs"),
+		`import { TMDB } from "@api-wrappers/tmdb-wrapper";${useClient}await movie;\n`,
+	);
+	writeFileSync(
+		join(consumer, "cjs.cjs"),
+		`const { TMDB } = require("@api-wrappers/tmdb-wrapper");${useClient}`,
+	);
+	run("npm", ["install", "--ignore-scripts", "--no-audit", `./${filename}`]);
+	run("node", ["esm.mjs"]);
+	run("node", ["cjs.cjs"]);
+	run("bun", ["esm.mjs"]);
+	console.log("The packed package works with ESM, CommonJS, and Bun.");
 } finally {
-	rmSync(temporaryRoot, { recursive: true, force: true });
+	rmSync(consumer, { recursive: true, force: true });
 }

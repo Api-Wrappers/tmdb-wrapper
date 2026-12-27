@@ -1,97 +1,105 @@
 {
-  "name": "@api-wrappers/tmdb-wrapper",
-  "version": "3.0.0",
-  "description": "Typed TMDB API v3 client with endpoint groups, image helpers, and api-core transport for TypeScript apps.",
-  "module": "./dist/index.mjs",
-  "type": "module",
-  "main": "./dist/index.cjs",
-  "types": "./dist/index.d.mts",
-  "exports": {
-    ".": {
-      "import": {
-        "types": "./dist/index.d.mts",
-        "default": "./dist/index.mjs"
-      },
-      "require": {
-        "types": "./dist/index.d.cts",
-        "default": "./dist/index.cjs"
-      }
-    },
-    "./package.json": "./package.json"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Api-Wrappers/tmdb-wrapper.git"
-  },
-  "homepage": "https://github.com/Api-Wrappers/tmdb-wrapper#readme",
-  "bugs": {
-    "url": "https://github.com/Api-Wrappers/tmdb-wrapper/issues"
-  },
-  "files": [
-    "dist/**/*",
-    "README.md",
-    "LICENSE",
-    "CHANGELOG.md",
-    "docs/**/*",
-    "examples/**/*"
-  ],
-  "keywords": [
-    "tmdb",
-    "tmdb wrapper",
-    "tmdb-wrapper",
-    "the movie database",
-    "api client",
-    "api wrapper",
-    "typescript client",
-    "typescript",
-    "node",
-    "node.js",
-    "bun",
-    "movies",
-    "tv shows",
-    "movie api",
-    "tv api",
-    "media api",
-    "movie database",
-    "themoviedb",
-    "tmdb api",
-    "entertainment",
-    "media"
-  ],
-  "engines": {
-    "node": ">=22"
-  },
-  "author": "api-wrappers",
-  "license": "MIT",
-  "private": false,
-  "scripts": {
-    "build": "tsdown",
-    "dev": "tsdown --watch",
-    "test": "bun test",
-    "typecheck": "tsc --noEmit",
-    "verify": "bun run check && bun run typecheck && bun run test && bun run build && bun pm pack --dry-run && bun run smoke:package",
-    "changeset": "changeset",
-    "version-packages": "changeset version",
-    "release": "bun run verify && changeset publish",
-    "check": "biome check .",
-    "check:unsafe": "biome check --write --unsafe .",
-    "check:write": "biome check --write .",
-    "smoke:package": "node ./scripts/smoke-package.mjs"
-  },
-  "devDependencies": {
-    "@changesets/cli": "^2.31.0",
-    "@biomejs/biome": "^2.4.14",
-    "@types/bun": "^1.3.13",
-    "@types/node": "^26.1.1",
-    "tsdown": "^0.22.0",
-    "typescript": "^6.0.3",
-    "unrun": "^0.3.0"
-  },
-  "dependencies": {
-    "@api-wrappers/api-core": "^1.1.0"
-  },
-  "sideEffects": false
+	"name": "@api-wrappers/tmdb-wrapper",
+	"version": "3.0.0",
+	"description": "Typed TMDB API v3 client with endpoint groups, image helpers, and api-core transport for TypeScript apps.",
+	"module": "./dist/index.mjs",
+	"type": "module",
+	"main": "./dist/index.cjs",
+	"types": "./dist/index.d.mts",
+	"exports": {
+		".": {
+			"import": {
+				"types": "./dist/index.d.mts",
+				"default": "./dist/index.mjs"
+			},
+			"require": {
+				"types": "./dist/index.d.cts",
+				"default": "./dist/index.cjs"
+			}
+		},
+		"./package.json": "./package.json"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Api-Wrappers/tmdb-wrapper.git"
+	},
+	"homepage": "https://github.com/Api-Wrappers/tmdb-wrapper#readme",
+	"bugs": {
+		"url": "https://github.com/Api-Wrappers/tmdb-wrapper/issues"
+	},
+	"files": [
+		"dist",
+		"docs",
+		"!docs/issue-drafts.md",
+		"examples",
+		"README.md",
+		"CHANGELOG.md",
+		"LICENSE"
+	],
+	"keywords": [
+		"tmdb",
+		"tmdb wrapper",
+		"tmdb-wrapper",
+		"the movie database",
+		"api client",
+		"api wrapper",
+		"typescript client",
+		"typescript",
+		"node",
+		"node.js",
+		"bun",
+		"movies",
+		"tv shows",
+		"movie api",
+		"tv api",
+		"media api",
+		"movie database",
+		"themoviedb",
+		"tmdb api",
+		"entertainment",
+		"media"
+	],
+	"engines": {
+		"node": ">=22"
+	},
+	"author": "api-wrappers",
+	"license": "MIT",
+	"private": false,
+	"scripts": {
+		"build": "tsdown",
+		"dev": "tsdown --watch",
+		"test": "bun test",
+		"typecheck": "tsc --noEmit",
+		"lint": "biome check .",
+		"lint:fix": "biome check --write .",
+		"lint:package": "publint --strict && attw --pack . --profile node16",
+		"docs:endpoints": "bun scripts/generate-endpoint-docs.ts",
+		"test:docs": "bun scripts/generate-endpoint-docs.ts --check && bun scripts/check-doc-snippets.ts",
+		"test:api": "bun scripts/check-api.ts",
+		"test:live": "bun scripts/check-live-types.ts",
+		"smoke:package": "node scripts/smoke-package.mjs",
+		"check": "bun run lint && bun run typecheck && bun run test && bun run test:docs && bun run build && bun run lint:package",
+		"verify": "bun run check && bun run smoke:package",
+		"changeset": "changeset",
+		"version-packages": "changeset version",
+		"release": "bun run verify && changeset publish"
+	},
+	"devDependencies": {
+		"@arethetypeswrong/cli": "^0.18.6",
+		"@biomejs/biome": "^2.4.14",
+		"@changesets/cli": "^2.31.0",
+		"@types/bun": "^1.3.13",
+		"@types/node": "^26.1.1",
+		"publint": "^0.3.25",
+		"tsdown": "^0.22.0",
+		"typescript": "^6.0.3",
+		"unrun": "^0.3.0"
+	},
+	"dependencies": {
+		"@api-wrappers/api-core": "^2.0.0"
+	},
+	"sideEffects": false
 }

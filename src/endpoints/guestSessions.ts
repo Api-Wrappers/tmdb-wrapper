@@ -1,57 +1,50 @@
-import {
-	BaseEndpoint,
-	type GuestSessionRatedMovies,
-	type GuestSessionRatedOptions,
-	type GuestSessionRatedTvEpisodes,
-	type GuestSessionRatedTvShows,
-} from "../@types";
-import { type RequestConfig, withQuery } from "../utils";
+import type {
+	GuestRatedOptions,
+	Page,
+	RatedEpisode,
+	RatedMovie,
+	RatedTvShow,
+} from "../types";
+import { Endpoint } from "./Endpoint";
 
-const BASE_GUEST_SESSION = "/guest_session";
-
-/**
- * Represents TMDB v3 guest session endpoints.
- */
-export class GuestSessionsEndpoint extends BaseEndpoint {
-	/**
-	 * Retrieves movies rated by a guest session.
-	 */
+/** What a guest has rated. */
+export class GuestSessionsEndpoint extends Endpoint {
+	/** Rated movies. */
 	ratedMovies(
 		guestSessionId: string,
-		options?: GuestSessionRatedOptions,
-		request?: RequestConfig,
-	): Promise<GuestSessionRatedMovies> {
-		return this.api.get<GuestSessionRatedMovies>(
-			`${BASE_GUEST_SESSION}/${guestSessionId}/rated/movies`,
-			withQuery(options, request),
+		options?: GuestRatedOptions,
+	): Promise<Page<RatedMovie>> {
+		return this.http.send(
+			"GET",
+			`/guest_session/${encodeURIComponent(guestSessionId)}/rated/movies`,
+			{ options, defaults: ["language"] },
 		);
 	}
 
-	/**
-	 * Retrieves TV shows rated by a guest session.
-	 */
+	/** Rated TV shows. */
 	ratedTv(
 		guestSessionId: string,
-		options?: GuestSessionRatedOptions,
-		request?: RequestConfig,
-	): Promise<GuestSessionRatedTvShows> {
-		return this.api.get<GuestSessionRatedTvShows>(
-			`${BASE_GUEST_SESSION}/${guestSessionId}/rated/tv`,
-			withQuery(options, request),
+		options?: GuestRatedOptions,
+	): Promise<Page<RatedTvShow>> {
+		return this.http.send(
+			"GET",
+			`/guest_session/${encodeURIComponent(guestSessionId)}/rated/tv`,
+			{
+				options,
+				defaults: ["language"],
+			},
 		);
 	}
 
-	/**
-	 * Retrieves TV episodes rated by a guest session.
-	 */
+	/** Rated episodes. */
 	ratedTvEpisodes(
 		guestSessionId: string,
-		options?: GuestSessionRatedOptions,
-		request?: RequestConfig,
-	): Promise<GuestSessionRatedTvEpisodes> {
-		return this.api.get<GuestSessionRatedTvEpisodes>(
-			`${BASE_GUEST_SESSION}/${guestSessionId}/rated/tv/episodes`,
-			withQuery(options, request),
+		options?: GuestRatedOptions,
+	): Promise<Page<RatedEpisode>> {
+		return this.http.send(
+			"GET",
+			`/guest_session/${encodeURIComponent(guestSessionId)}/rated/tv/episodes`,
+			{ options, defaults: ["language"] },
 		);
 	}
 }

@@ -1,50 +1,38 @@
-import {
-	BaseEndpoint,
-	type WatchProviderListResponse,
-	type WatchRegionsResponse,
-} from "../@types";
-import type { RequestConfig } from "../utils";
+import type {
+	LanguageOptions,
+	Region,
+	WatchProviderListItem,
+	WatchProviderOptions,
+} from "../types";
+import { Endpoint } from "./Endpoint";
 
-/**
- * Represents an endpoint for accessing watch provider information.
- */
-export class WatchProvidersEndpoint extends BaseEndpoint {
-	/**
-	 * Retrieves a list of watch providers for movies.
-	 *
-	 * @returns {Promise<WatchProviderListResponse>} A Promise that resolves with
-	 * the list of movie watch providers.
-	 */
-	movie(request?: RequestConfig): Promise<WatchProviderListResponse> {
-		return this.api.get<WatchProviderListResponse>(
-			"/watch/providers/movie",
-			request,
-		);
+/** Streaming services. Data by JustWatch, which must be credited. */
+export class WatchProvidersEndpoint extends Endpoint {
+	/** Services that carry movies. */
+	movie(
+		options?: WatchProviderOptions,
+	): Promise<{ results: WatchProviderListItem[] }> {
+		return this.http.send("GET", "/watch/providers/movie", {
+			options,
+			defaults: ["language"],
+		});
 	}
 
-	/**
-	 * Retrieves a list of watch providers for TV shows.
-	 *
-	 * @returns {Promise<WatchProviderListResponse>} A Promise that resolves with
-	 * the list of TV watch providers.
-	 */
-	tv(request?: RequestConfig): Promise<WatchProviderListResponse> {
-		return this.api.get<WatchProviderListResponse>(
-			"/watch/providers/tv",
-			request,
-		);
+	/** Services that carry TV shows. */
+	tv(
+		options?: WatchProviderOptions,
+	): Promise<{ results: WatchProviderListItem[] }> {
+		return this.http.send("GET", "/watch/providers/tv", {
+			options,
+			defaults: ["language"],
+		});
 	}
 
-	/**
-	 * Retrieves a list of available regions for watch providers.
-	 *
-	 * @returns {Promise<WatchRegionsResponse>} A Promise that resolves with the
-	 * list of available regions.
-	 */
-	regions(request?: RequestConfig): Promise<WatchRegionsResponse> {
-		return this.api.get<WatchRegionsResponse>(
-			"/watch/providers/regions",
-			request,
-		);
+	/** Countries with watch data. */
+	regions(options?: LanguageOptions): Promise<{ results: Region[] }> {
+		return this.http.send("GET", "/watch/providers/regions", {
+			options,
+			defaults: ["language"],
+		});
 	}
 }

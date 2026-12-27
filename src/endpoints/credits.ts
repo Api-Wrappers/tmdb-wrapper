@@ -1,18 +1,13 @@
-import { BaseEndpoint, type CreditResponse } from "../@types";
-import type { RequestConfig } from "../utils";
+import type { CreditDetails, LanguageOptions } from "../types";
+import { Endpoint } from "./Endpoint";
 
-/**
- * Represents an endpoint for retrieving credit details.
- */
-export class CreditsEndpoint extends BaseEndpoint {
-	/**
-	 * Retrieves credit details by ID asynchronously.
-	 *
-	 * @param {string} id - The ID of the credit.
-	 * @returns {Promise<CreditResponse>} A Promise that resolves with the credit
-	 * details.
-	 */
-	getById(id: string, request?: RequestConfig): Promise<CreditResponse> {
-		return this.api.get<CreditResponse>(`/credit/${id}`, request);
+/** Single credits. */
+export class CreditsEndpoint extends Endpoint {
+	/** A credit by its `credit_id`. */
+	getById(id: string, options?: LanguageOptions): Promise<CreditDetails> {
+		return this.http.send("GET", `/credit/${encodeURIComponent(id)}`, {
+			options,
+			defaults: ["language"],
+		});
 	}
 }

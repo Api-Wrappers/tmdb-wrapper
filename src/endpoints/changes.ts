@@ -1,63 +1,20 @@
-import { BaseEndpoint, type ChangeOption, type MediaChanges } from "../@types";
-import { type RequestConfig, withQuery } from "../utils";
+import type { ChangedMedia, ChangeOptions, Page } from "../types";
+import { Endpoint } from "./Endpoint";
 
-/**
- * Represents an endpoint for retrieving changes in movies, TV shows, and persons.
- *
- * TMDB v3 reference:
- * - GET /movie/changes
- * - GET /tv/changes
- * - GET /person/changes
- */
-export class ChangeEndpoint extends BaseEndpoint {
-	/**
-	 * Retrieves changes in movies asynchronously.
-	 *
-	 * TMDB: GET /movie/changes
-	 *
-	 * @param {ChangeOption} [options] - Optional parameters for filtering the changes.
-	 * @returns {Promise<MediaChanges>} A Promise that resolves with the changes in movies.
-	 */
-	movies(
-		options?: ChangeOption,
-		request?: RequestConfig,
-	): Promise<MediaChanges> {
-		return this.api.get<MediaChanges>(
-			"/movie/changes",
-			withQuery(options, request),
-		);
+/** Ids of everything that changed recently. The last 24 hours by default. */
+export class ChangesEndpoint extends Endpoint {
+	/** Changed movies. */
+	movies(options?: ChangeOptions): Promise<Page<ChangedMedia>> {
+		return this.http.send("GET", "/movie/changes", { options });
 	}
 
-	/**
-	 * Retrieves changes in TV shows asynchronously.
-	 *
-	 * TMDB: GET /tv/changes
-	 *
-	 * @param {ChangeOption} [options] - Optional parameters for filtering the changes.
-	 * @returns {Promise<MediaChanges>} A Promise that resolves with the changes in TV shows.
-	 */
-	tv(options?: ChangeOption, request?: RequestConfig): Promise<MediaChanges> {
-		return this.api.get<MediaChanges>(
-			"/tv/changes",
-			withQuery(options, request),
-		);
+	/** Changed people. */
+	person(options?: ChangeOptions): Promise<Page<ChangedMedia>> {
+		return this.http.send("GET", "/person/changes", { options });
 	}
 
-	/**
-	 * Retrieves changes related to persons asynchronously.
-	 *
-	 * TMDB: GET /person/changes
-	 *
-	 * @param {ChangeOption} [options] - Optional parameters for filtering the changes.
-	 * @returns {Promise<MediaChanges>} A Promise that resolves with the changes related to persons.
-	 */
-	person(
-		options?: ChangeOption,
-		request?: RequestConfig,
-	): Promise<MediaChanges> {
-		return this.api.get<MediaChanges>(
-			"/person/changes",
-			withQuery(options, request),
-		);
+	/** Changed TV shows. */
+	tv(options?: ChangeOptions): Promise<Page<ChangedMedia>> {
+		return this.http.send("GET", "/tv/changes", { options });
 	}
 }

@@ -23,7 +23,12 @@ Run the full local validation before opening a PR:
 bun run verify
 ```
 
-`bun run verify` runs `check`, `typecheck`, `test`, `build`, and a Bun package dry run.
+`bun run verify` runs the linter, typecheck, tests, documentation checks, build, and package checks, then installs the packed package in an empty project and runs it.
+
+Two more checks use the network. CI runs them every week:
+
+- `bun run test:api` compares the endpoints with TMDB's published schema.
+- `bun run test:live` checks the types against real responses. It needs `TMDB_ACCESS_TOKEN`.
 
 ## Development Workflow
 
@@ -40,20 +45,19 @@ bun run verify
 - Do not use `any`; prefer existing exported types, `unknown`, generics, or narrower local interfaces.
 - Prefer `const` functions for new local helpers.
 - Keep endpoint methods grouped by TMDB resource area.
-- Keep request options as the last argument when adding endpoint methods.
-- Reuse `withQuery`, `csv`, and existing endpoint patterns instead of hand-rolling query serialization.
-- Keep formatting compatible with Biome by running `bun run check:write` when needed.
+- Take one options object as the last argument, with TMDB's own parameter names.
+- Send requests with `this.http.send()`. It turns options into query parameters and adds the client's defaults.
+- Keep formatting compatible with Biome by running `bun run lint:fix` when needed.
 
 ## Endpoint Contributions
 
 When adding or fixing an endpoint:
 
-- Add or update response and option types in `src/@types`.
-- Add the endpoint method in the matching `src/endpoints/*` file.
-- Export new types from the existing barrel files if needed.
-- Add a test that proves the method maps to the expected TMDB path, method, query, and body.
-- Add or update endpoint docs under `docs/endpoints`.
-- Include a short README or docs example if the endpoint unlocks a common workflow.
+1. Add or update the types in `src/types`.
+2. Add the method to the matching file in `src/endpoints`, with a one-line comment.
+3. Add the call to `tests/operations.ts`, with every option it takes.
+4. Add a sample to `live/samples.ts` if the endpoint is public.
+5. Run `bun run docs:endpoints`, `bun run test:api`, and `bun run test:live`.
 
 ## Documentation Contributions
 

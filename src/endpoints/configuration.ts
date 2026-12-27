@@ -1,75 +1,48 @@
-import {
-	BaseEndpoint,
-	type Configuration,
-	type ConfigurationCountry,
-	type ConfigurationJob,
-	type ConfigurationLanguage,
-	type ConfigurationTimezone,
-	type LanguageOption,
-} from "../@types";
-import { type RequestConfig, withQuery } from "../utils";
+import type {
+	Configuration,
+	DepartmentJobs,
+	Language,
+	LanguageOptions,
+	Region,
+	Timezone,
+	TMDBRequestOptions,
+} from "../types";
+import { Endpoint } from "./Endpoint";
 
-/**
- * Represents an endpoint for retrieving current system configuration.
- */
-export class ConfigurationEndpoint extends BaseEndpoint {
-	/**
-	 * Retrieves the current system configuration asynchronously.
-	 *
-	 * @returns {Promise<Configuration>} A Promise that resolves with the current
-	 * system configuration.
-	 */
-	getCurrent(request?: RequestConfig): Promise<Configuration> {
-		return this.api.get<Configuration>("/configuration", request);
+/** Reference data. It rarely changes, so cache it. */
+export class ConfigurationEndpoint extends Endpoint {
+	/** Image sizes and change keys. */
+	getCurrent(options?: TMDBRequestOptions): Promise<Configuration> {
+		return this.http.send("GET", "/configuration", { options });
 	}
 
-	/**
-	 * Retrieves the list of countries used throughout TMDB.
-	 */
-	countries(
-		options?: LanguageOption,
-		request?: RequestConfig,
-	): Promise<ConfigurationCountry[]> {
-		return this.api.get<ConfigurationCountry[]>(
-			"/configuration/countries",
-			withQuery(options, request),
-		);
+	/** Countries. */
+	countries(options?: LanguageOptions): Promise<Region[]> {
+		return this.http.send("GET", "/configuration/countries", {
+			options,
+			defaults: ["language"],
+		});
 	}
 
-	/**
-	 * Retrieves TMDB's department/job mapping.
-	 */
-	jobs(request?: RequestConfig): Promise<ConfigurationJob[]> {
-		return this.api.get<ConfigurationJob[]>("/configuration/jobs", request);
+	/** Departments and their jobs. */
+	jobs(options?: TMDBRequestOptions): Promise<DepartmentJobs[]> {
+		return this.http.send("GET", "/configuration/jobs", { options });
 	}
 
-	/**
-	 * Retrieves the list of languages used throughout TMDB.
-	 */
-	languages(request?: RequestConfig): Promise<ConfigurationLanguage[]> {
-		return this.api.get<ConfigurationLanguage[]>(
-			"/configuration/languages",
-			request,
-		);
+	/** Languages. */
+	languages(options?: TMDBRequestOptions): Promise<Language[]> {
+		return this.http.send("GET", "/configuration/languages", { options });
 	}
 
-	/**
-	 * Retrieves the list of primary translations supported by TMDB.
-	 */
-	primaryTranslations(request?: RequestConfig): Promise<string[]> {
-		return this.api.get<string[]>(
-			"/configuration/primary_translations",
-			request,
-		);
+	/** Languages TMDB is translated into, such as `pt-BR`. */
+	primaryTranslations(options?: TMDBRequestOptions): Promise<string[]> {
+		return this.http.send("GET", "/configuration/primary_translations", {
+			options,
+		});
 	}
 
-	/**
-	 * Retrieves the list of timezones used throughout TMDB.
-	 */
-	timezones(request?: RequestConfig): Promise<ConfigurationTimezone[]> {
-		return this.api.get<ConfigurationTimezone[]>(
-			"/configuration/timezones",
-			request,
-		);
+	/** Timezones by country. */
+	timezones(options?: TMDBRequestOptions): Promise<Timezone[]> {
+		return this.http.send("GET", "/configuration/timezones", { options });
 	}
 }
