@@ -1,60 +1,27 @@
-import {
-	BaseEndpoint,
-	type MovieDiscoverResult,
-	type MovieQueryOptions,
-	type TvShowDiscoverResult,
-	type TvShowQueryOptions,
-} from "../@types";
-import { type RequestConfig, withQuery } from "../utils";
+import type {
+	DiscoverMovieOptions,
+	DiscoverTvOptions,
+	Movie,
+	Page,
+	TV,
+} from "../types";
+import { Endpoint } from "./Endpoint";
 
-const BASE_DISCOVER = "/discover";
-
-/**
- * Represents an endpoint for discovering movies and TV shows based on various
- * criteria.
- *
- * TMDB v3 reference:
- * - GET /discover/movie
- * - GET /discover/tv
- */
-export class DiscoverEndpoint extends BaseEndpoint {
-	/**
-	 * Retrieves a list of movies based on the provided query options
-	 * asynchronously.
-	 *
-	 * @param {MovieQueryOptions} [options] - Optional parameters for refining the
-	 * movie discovery.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<MovieDiscoverResult>} A Promise that resolves with the
-	 * movie discovery results.
-	 */
-	movie(
-		options?: MovieQueryOptions,
-		request?: RequestConfig,
-	): Promise<MovieDiscoverResult> {
-		return this.api.get<MovieDiscoverResult>(
-			`${BASE_DISCOVER}/movie`,
-			withQuery(options, request),
-		);
+/** Find movies and shows by genre, rating, date, and other filters. */
+export class DiscoverEndpoint extends Endpoint {
+	/** Movies that match every filter. */
+	movie(options?: DiscoverMovieOptions): Promise<Page<Movie>> {
+		return this.http.send("GET", "/discover/movie", {
+			options,
+			defaults: ["language", "region"],
+		});
 	}
 
-	/**
-	 * Retrieves a list of TV shows based on the provided query options
-	 * asynchronously.
-	 *
-	 * @param {TvShowQueryOptions} [options] - Optional parameters for refining
-	 * the TV show discovery.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<TvShowDiscoverResult>} A Promise that resolves with the
-	 * TV show discovery results.
-	 */
-	tvShow(
-		options?: TvShowQueryOptions,
-		request?: RequestConfig,
-	): Promise<TvShowDiscoverResult> {
-		return this.api.get<TvShowDiscoverResult>(
-			`${BASE_DISCOVER}/tv`,
-			withQuery(options, request),
-		);
+	/** TV shows that match every filter. */
+	tvShow(options?: DiscoverTvOptions): Promise<Page<TV>> {
+		return this.http.send("GET", "/discover/tv", {
+			options,
+			defaults: ["language"],
+		});
 	}
 }

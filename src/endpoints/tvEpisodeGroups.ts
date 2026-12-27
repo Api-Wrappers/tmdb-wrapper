@@ -1,22 +1,17 @@
-import { BaseEndpoint, type TvEpisodeGroupDetails } from "../@types";
-import type { RequestConfig } from "../utils";
+import type { EpisodeGroupDetails, TMDBRequestOptions } from "../types";
+import { Endpoint } from "./Endpoint";
 
-const BASE_TV_EPISODE_GROUP = "/tv/episode_group";
-
-/**
- * Represents TMDB v3 TV episode group endpoints.
- */
-export class TvEpisodeGroupsEndpoint extends BaseEndpoint {
-	/**
-	 * Retrieves TV episode group details.
-	 */
+/** Alternative episode orders. */
+export class TvEpisodeGroupsEndpoint extends Endpoint {
+	/** An order from `tvShows.episodeGroups()`, with its episodes. */
 	details(
-		tvEpisodeGroupId: string,
-		request?: RequestConfig,
-	): Promise<TvEpisodeGroupDetails> {
-		return this.api.get<TvEpisodeGroupDetails>(
-			`${BASE_TV_EPISODE_GROUP}/${tvEpisodeGroupId}`,
-			request,
+		id: string,
+		options?: TMDBRequestOptions,
+	): Promise<EpisodeGroupDetails> {
+		return this.http.send(
+			"GET",
+			`/tv/episode_group/${encodeURIComponent(id)}`,
+			{ options },
 		);
 	}
 }

@@ -1,51 +1,31 @@
-import {
-	type AlternativeNames,
-	BaseEndpoint,
-	type NetworkDetails,
-	type NetworkImages,
-} from "../@types";
-import type { RequestConfig } from "../utils";
+import type {
+	AlternativeName,
+	Logos,
+	NetworkDetails,
+	ResultsOf,
+	TMDBRequestOptions,
+} from "../types";
+import { Endpoint } from "./Endpoint";
 
-/**
- * Represents an endpoint for accessing network details.
- */
-export class NetworksEndpoint extends BaseEndpoint {
-	/**
-	 * Retrieves details of a specific network asynchronously.
-	 *
-	 * @param {number} id - The ID of the network.
-	 * @returns {Promise<NetworkDetails>} A Promise that resolves with the
-	 * details of the network.
-	 */
-	details(id: number, request?: RequestConfig): Promise<NetworkDetails> {
-		return this.api.get<NetworkDetails>(`/network/${id}`, request);
+/** TV networks. */
+export class NetworksEndpoint extends Endpoint {
+	/** Headquarters, homepage, and logo. */
+	details(id: number, options?: TMDBRequestOptions): Promise<NetworkDetails> {
+		return this.http.send("GET", `/network/${id}`, { options });
 	}
 
-	/**
-	 * Retrieves alternative names of a specific network asynchronously.
-	 *
-	 * @param {number} id - The ID of the network.
-	 * @returns {Promise<AlternativeNames>} A Promise that resolves with the
-	 * alternative names of the network.
-	 */
+	/** Other names. */
 	alternativeNames(
 		id: number,
-		request?: RequestConfig,
-	): Promise<AlternativeNames> {
-		return this.api.get<AlternativeNames>(
-			`/network/${id}/alternative_names`,
-			request,
-		);
+		options?: TMDBRequestOptions,
+	): Promise<ResultsOf<AlternativeName>> {
+		return this.http.send("GET", `/network/${id}/alternative_names`, {
+			options,
+		});
 	}
 
-	/**
-	 * Retrieves images of a specific network asynchronously.
-	 *
-	 * @param {number} id - The ID of the network.
-	 * @returns {Promise<NetworkImages>} A Promise that resolves with the images
-	 * of the network.
-	 */
-	images(id: number, request?: RequestConfig): Promise<NetworkImages> {
-		return this.api.get<NetworkImages>(`/network/${id}/images`, request);
+	/** Logos. */
+	images(id: number, options?: TMDBRequestOptions): Promise<Logos> {
+		return this.http.send("GET", `/network/${id}/images`, { options });
 	}
 }

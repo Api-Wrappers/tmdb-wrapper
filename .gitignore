@@ -311,3 +311,7 @@ dist
 
 .env
 .env.*
+
+# Written by the check scripts
+.doc-snippets
+.live-types

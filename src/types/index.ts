@@ -1,0 +1,10 @@
+export type * from "./account";
+export type * from "./common";
+export type * from "./credits";
+export type * from "./discover";
+export type * from "./lists";
+export type * from "./movies";
+export type * from "./options";
+export type * from "./people";
+export type * from "./reference";
+export type * from "./tv";

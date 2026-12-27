@@ -1,109 +1,81 @@
-import {
-	BaseEndpoint,
-	type CreateSessionFromV4TokenRequest,
-	type CreateSessionRequest,
-	type CreateSessionWithLoginRequest,
-	type DeleteSessionRequest,
-	type GuestSessionResponse,
-	type RequestTokenResponse,
-	type SessionResponse,
-	type StatusResponse,
-	type ValidateKeyResponse,
-} from "../@types";
-import type { RequestConfig } from "../utils";
+import type {
+	GuestSession,
+	LoginBody,
+	RequestToken,
+	Session,
+	TMDBRequestOptions,
+} from "../types";
+import { Endpoint } from "./Endpoint";
 
-const BASE_AUTHENTICATION = "/authentication";
-
-/**
- * Represents TMDB v3 authentication and session endpoints.
- */
-export class AuthenticationEndpoint extends BaseEndpoint {
-	/**
-	 * Validates the configured TMDB API key or read access token.
-	 */
-	validateKey(request?: RequestConfig): Promise<ValidateKeyResponse> {
-		return this.api.get<ValidateKeyResponse>(BASE_AUTHENTICATION, request);
+/** Credential checks, and signing in users. */
+export class AuthenticationEndpoint extends Endpoint {
+	/** Checks the credentials. Rejects with an `AuthError` when they are wrong. */
+	validateKey(options?: TMDBRequestOptions): Promise<{ success: boolean }> {
+		return this.http.send("GET", "/authentication", { options });
 	}
 
-	/**
-	 * Creates a temporary guest session.
-	 */
-	createGuestSession(request?: RequestConfig): Promise<GuestSessionResponse> {
-		return this.api.get<GuestSessionResponse>(
-			`${BASE_AUTHENTICATION}/guest_session/new`,
-			request,
+	/** Starts a guest session, which can rate things without an account. */
+	createGuestSession(options?: TMDBRequestOptions): Promise<GuestSession> {
+		return this.http.send("GET", "/authentication/guest_session/new", {
+			options,
+		});
+	}
+
+	/** Step 1 of signing in: creates a token for the user to approve. */
+	createRequestToken(options?: TMDBRequestOptions): Promise<RequestToken> {
+		return this.http.send("GET", "/authentication/token/new", { options });
+	}
+
+	/** Step 2 of signing in: the page where the user approves the token. */
+	getApprovalUrl(requestToken: string, redirectTo?: string): string {
+		const url = new URL(
+			`https://www.themoviedb.org/authenticate/${encodeURIComponent(requestToken)}`,
 		);
+		if (redirectTo) url.searchParams.set("redirect_to", redirectTo);
+		return url.href;
 	}
 
-	/**
-	 * Creates a request token for the classic TMDB login flow.
-	 */
-	createRequestToken(request?: RequestConfig): Promise<RequestTokenResponse> {
-		return this.api.get<RequestTokenResponse>(
-			`${BASE_AUTHENTICATION}/token/new`,
-			request,
-		);
-	}
-
-	/**
-	 * Creates a session from an approved request token.
-	 */
+	/** Step 3 of signing in: exchanges the approved token for a session. */
 	createSession(
-		input: string | CreateSessionRequest,
-		request?: RequestConfig,
-	): Promise<SessionResponse> {
-		const body = typeof input === "string" ? { request_token: input } : input;
-
-		return this.api.post<SessionResponse>(
-			`${BASE_AUTHENTICATION}/session/new`,
-			body,
-			request,
-		);
+		requestToken: string,
+		options?: TMDBRequestOptions,
+	): Promise<Session> {
+		return this.http.send("POST", "/authentication/session/new", {
+			options,
+			body: { request_token: requestToken },
+		});
 	}
 
-	/**
-	 * Creates a v3 session from a v4 access token.
-	 */
+	/** Creates a session from a v4 user access token. */
 	createSessionFromV4Token(
-		input: string | CreateSessionFromV4TokenRequest,
-		request?: RequestConfig,
-	): Promise<SessionResponse> {
-		const body = typeof input === "string" ? { access_token: input } : input;
-
-		return this.api.post<SessionResponse>(
-			`${BASE_AUTHENTICATION}/session/convert/4`,
-			body,
-			request,
-		);
+		accessToken: string,
+		options?: TMDBRequestOptions,
+	): Promise<Session> {
+		return this.http.send("POST", "/authentication/session/convert/4", {
+			options,
+			body: { access_token: accessToken },
+		});
 	}
 
-	/**
-	 * Creates a session by validating a request token with username/password.
-	 */
-	createSessionWithLogin(
-		body: CreateSessionWithLoginRequest,
-		request?: RequestConfig,
-	): Promise<RequestTokenResponse> {
-		return this.api.post<RequestTokenResponse>(
-			`${BASE_AUTHENTICATION}/token/validate_with_login`,
+	/** Approves a request token with a username and password, in place of step 2. */
+	validateTokenWithLogin(
+		body: LoginBody,
+		options?: TMDBRequestOptions,
+	): Promise<RequestToken> {
+		return this.http.send("POST", "/authentication/token/validate_with_login", {
+			options,
 			body,
-			request,
-		);
+		});
 	}
 
-	/**
-	 * Deletes an existing v3 session.
-	 */
+	/** Signs the user out. */
 	deleteSession(
-		input: string | DeleteSessionRequest,
-		request?: RequestConfig,
-	): Promise<StatusResponse> {
-		const body = typeof input === "string" ? { session_id: input } : input;
-
-		return this.api.request<StatusResponse>(`${BASE_AUTHENTICATION}/session`, {
-			...request,
-			method: "DELETE",
-			body,
+		sessionId: string,
+		options?: TMDBRequestOptions,
+	): Promise<{ success: boolean }> {
+		return this.http.send("DELETE", "/authentication/session", {
+			options,
+			body: { session_id: sessionId },
 		});
 	}
 }

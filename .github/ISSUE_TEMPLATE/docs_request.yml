@@ -9,7 +9,7 @@ body:
     attributes:
       label: Documentation Area
       description: Which file, endpoint, or workflow needs better documentation?
-      placeholder: README quick start, docs/endpoints/movies.md, image helpers, etc.
+      placeholder: README quick start, docs/requests.md, a method description, etc.
     validations:
       required: true
   - type: textarea

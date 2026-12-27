@@ -20,16 +20,12 @@ Closes #
 - [ ] No public API change
 - [ ] Public API change discussed in an issue
 - [ ] Types updated
-- [ ] Endpoint docs updated
+- [ ] `bun run docs:endpoints` run
 
 ## Validation
 
-- [ ] `bun install`
-- [ ] `bun run check`
-- [ ] `bun run typecheck`
-- [ ] `bun run test`
-- [ ] `bun run build`
 - [ ] `bun run verify`
+- [ ] `bun run test:live`, when response types changed
 
 ## Notes For Reviewers
 

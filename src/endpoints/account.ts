@@ -1,193 +1,145 @@
-import {
-	type AccountDetails,
-	type AccountListOptions,
-	type AccountLists,
-	type AccountMarkFavoriteRequest,
-	type AccountMediaListOptions,
-	type AccountMovies,
-	type AccountStatusResponse,
-	type AccountTvEpisodes,
-	type AccountTvShows,
-	type AccountWatchlistRequest,
-	BaseEndpoint,
-	type SessionIdOption,
-} from "../@types";
-import { type RequestConfig, withQuery } from "../utils";
+import type {
+	AccountDetails,
+	AccountList,
+	AccountListsOptions,
+	AccountMediaOptions,
+	FavoriteBody,
+	Movie,
+	Page,
+	RatedEpisode,
+	RatedMovie,
+	RatedTvShow,
+	SessionOptions,
+	StatusResponse,
+	TV,
+	WatchlistBody,
+} from "../types";
+import { Endpoint } from "./Endpoint";
 
-/**
- * Represents an endpoint for retrieving account details.
- *
- * TMDB v3 reference:
- * - GET /account/{account_id}
- *
- * Note:
- * TMDB does not expose a generic "GET /account" for account details. You must
- * provide an `account_id`. Most apps obtain it from an auth flow and then cache
- * it for subsequent requests.
- */
-export class AccountEndpoint extends BaseEndpoint {
-	/**
-	 * Retrieves account details asynchronously.
-	 *
-	 * TMDB: GET /account/{account_id}
-	 *
-	 * @param {number} accountId - The TMDB account ID.
-	 * @param {SessionIdOption} [options] - Optional session ID.
-	 * @param {RequestConfig} [request] - Optional request behavior overrides.
-	 * @returns {Promise<AccountDetails>} A Promise that resolves with the account details.
-	 */
+/** The account of a signed-in user. Every method needs a session. */
+export class AccountEndpoint extends Endpoint {
+	/** Profile and preferences. */
 	details(
 		accountId: number,
-		options?: SessionIdOption,
-		request?: RequestConfig,
+		options?: SessionOptions,
 	): Promise<AccountDetails> {
-		return this.api.get<AccountDetails>(
-			`/account/${accountId}`,
-			withQuery(options, request),
-		);
+		return this.http.send("GET", `/account/${accountId}`, {
+			options,
+			defaults: ["session"],
+		});
 	}
 
-	/**
-	 * Marks a movie or TV show as a favorite.
-	 */
+	/** Adds or removes a favorite. */
 	addFavorite(
 		accountId: number,
-		body: AccountMarkFavoriteRequest,
-		options?: SessionIdOption,
-		request?: RequestConfig,
-	): Promise<AccountStatusResponse> {
-		return this.api.post<AccountStatusResponse>(
-			`/account/${accountId}/favorite`,
+		body: FavoriteBody,
+		options?: SessionOptions,
+	): Promise<StatusResponse> {
+		return this.http.send("POST", `/account/${accountId}/favorite`, {
+			options,
+			defaults: ["session"],
 			body,
-			withQuery(options, request),
-		);
+		});
 	}
 
-	/**
-	 * Adds or removes a movie or TV show from the account watchlist.
-	 */
+	/** Adds or removes a watchlist item. */
 	addToWatchlist(
 		accountId: number,
-		body: AccountWatchlistRequest,
-		options?: SessionIdOption,
-		request?: RequestConfig,
-	): Promise<AccountStatusResponse> {
-		return this.api.post<AccountStatusResponse>(
-			`/account/${accountId}/watchlist`,
+		body: WatchlistBody,
+		options?: SessionOptions,
+	): Promise<StatusResponse> {
+		return this.http.send("POST", `/account/${accountId}/watchlist`, {
+			options,
+			defaults: ["session"],
 			body,
-			withQuery(options, request),
-		);
+		});
 	}
 
-	/**
-	 * Retrieves the account's favorite movies.
-	 */
+	/** Favorite movies. */
 	favoriteMovies(
 		accountId: number,
-		options?: AccountMediaListOptions,
-		request?: RequestConfig,
-	): Promise<AccountMovies> {
-		return this.api.get<AccountMovies>(
-			`/account/${accountId}/favorite/movies`,
-			withQuery(options, request),
-		);
+		options?: AccountMediaOptions,
+	): Promise<Page<Movie>> {
+		return this.http.send("GET", `/account/${accountId}/favorite/movies`, {
+			options,
+			defaults: ["language", "session"],
+		});
 	}
 
-	/**
-	 * Retrieves the account's favorite TV shows.
-	 */
+	/** Favorite TV shows. */
 	favoriteTv(
 		accountId: number,
-		options?: AccountMediaListOptions,
-		request?: RequestConfig,
-	): Promise<AccountTvShows> {
-		return this.api.get<AccountTvShows>(
-			`/account/${accountId}/favorite/tv`,
-			withQuery(options, request),
-		);
+		options?: AccountMediaOptions,
+	): Promise<Page<TV>> {
+		return this.http.send("GET", `/account/${accountId}/favorite/tv`, {
+			options,
+			defaults: ["language", "session"],
+		});
 	}
 
-	/**
-	 * Retrieves custom lists created by the account.
-	 */
+	/** Lists the account created. */
 	lists(
 		accountId: number,
-		options?: AccountListOptions,
-		request?: RequestConfig,
-	): Promise<AccountLists> {
-		return this.api.get<AccountLists>(
-			`/account/${accountId}/lists`,
-			withQuery(options, request),
-		);
+		options?: AccountListsOptions,
+	): Promise<Page<AccountList>> {
+		return this.http.send("GET", `/account/${accountId}/lists`, {
+			options,
+			defaults: ["session"],
+		});
 	}
 
-	/**
-	 * Retrieves movies rated by the account.
-	 */
+	/** Movies the account rated. */
 	ratedMovies(
 		accountId: number,
-		options?: AccountMediaListOptions,
-		request?: RequestConfig,
-	): Promise<AccountMovies> {
-		return this.api.get<AccountMovies>(
-			`/account/${accountId}/rated/movies`,
-			withQuery(options, request),
-		);
+		options?: AccountMediaOptions,
+	): Promise<Page<RatedMovie>> {
+		return this.http.send("GET", `/account/${accountId}/rated/movies`, {
+			options,
+			defaults: ["language", "session"],
+		});
 	}
 
-	/**
-	 * Retrieves TV shows rated by the account.
-	 */
+	/** TV shows the account rated. */
 	ratedTv(
 		accountId: number,
-		options?: AccountMediaListOptions,
-		request?: RequestConfig,
-	): Promise<AccountTvShows> {
-		return this.api.get<AccountTvShows>(
-			`/account/${accountId}/rated/tv`,
-			withQuery(options, request),
-		);
+		options?: AccountMediaOptions,
+	): Promise<Page<RatedTvShow>> {
+		return this.http.send("GET", `/account/${accountId}/rated/tv`, {
+			options,
+			defaults: ["language", "session"],
+		});
 	}
 
-	/**
-	 * Retrieves TV episodes rated by the account.
-	 */
+	/** Episodes the account rated. */
 	ratedTvEpisodes(
 		accountId: number,
-		options?: AccountMediaListOptions,
-		request?: RequestConfig,
-	): Promise<AccountTvEpisodes> {
-		return this.api.get<AccountTvEpisodes>(
-			`/account/${accountId}/rated/tv/episodes`,
-			withQuery(options, request),
-		);
+		options?: AccountMediaOptions,
+	): Promise<Page<RatedEpisode>> {
+		return this.http.send("GET", `/account/${accountId}/rated/tv/episodes`, {
+			options,
+			defaults: ["language", "session"],
+		});
 	}
 
-	/**
-	 * Retrieves the account's movie watchlist.
-	 */
+	/** Movies on the watchlist. */
 	watchlistMovies(
 		accountId: number,
-		options?: AccountMediaListOptions,
-		request?: RequestConfig,
-	): Promise<AccountMovies> {
-		return this.api.get<AccountMovies>(
-			`/account/${accountId}/watchlist/movies`,
-			withQuery(options, request),
-		);
+		options?: AccountMediaOptions,
+	): Promise<Page<Movie>> {
+		return this.http.send("GET", `/account/${accountId}/watchlist/movies`, {
+			options,
+			defaults: ["language", "session"],
+		});
 	}
 
-	/**
-	 * Retrieves the account's TV watchlist.
-	 */
+	/** TV shows on the watchlist. */
 	watchlistTv(
 		accountId: number,
-		options?: AccountMediaListOptions,
-		request?: RequestConfig,
-	): Promise<AccountTvShows> {
-		return this.api.get<AccountTvShows>(
-			`/account/${accountId}/watchlist/tv`,
-			withQuery(options, request),
-		);
+		options?: AccountMediaOptions,
+	): Promise<Page<TV>> {
+		return this.http.send("GET", `/account/${accountId}/watchlist/tv`, {
+			options,
+			defaults: ["language", "session"],
+		});
 	}
 }

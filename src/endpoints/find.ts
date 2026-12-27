@@ -1,31 +1,29 @@
-import {
-	BaseEndpoint,
-	type ExternalIdOptions,
-	type FindResult,
-} from "../@types";
-import { type RequestConfig, withQuery } from "../utils";
+import type { ExternalSource, FindResults, LanguageOptions } from "../types";
+import { Endpoint } from "./Endpoint";
 
-/**
- * Represents an endpoint for finding media by external ID.
- */
-export class FindEndpoint extends BaseEndpoint {
-	/**
-	 * Retrieves media by external ID asynchronously.
-	 *
-	 * @param {string} externalId - The external ID of the media.
-	 * @param {ExternalIdOptions} options - Options for finding media by external
-	 * ID.
-	 * @returns {Promise<FindResult>} A Promise that resolves with the result of
-	 * the find operation.
-	 */
+/** Look things up by their id on another site. */
+export class FindEndpoint extends Endpoint {
+	/** Finds movies, shows, seasons, episodes, and people by an external id. */
 	byId(
-		externalId: string,
-		options: ExternalIdOptions,
-		request?: RequestConfig,
-	): Promise<FindResult> {
-		return this.api.get<FindResult>(
-			`/find/${externalId}`,
-			withQuery(options, request),
-		);
+		externalId: string | number,
+		options: LanguageOptions & { external_source: ExternalSource },
+	): Promise<FindResults> {
+		return this.http.send("GET", `/find/${encodeURIComponent(externalId)}`, {
+			options,
+			defaults: ["language"],
+		});
+	}
+
+	/** Finds a title (`tt0137523`) or person (`nm0000093`) by IMDb id. */
+	byImdbId(imdbId: string, options?: LanguageOptions): Promise<FindResults> {
+		return this.byId(imdbId, { ...options, external_source: "imdb_id" });
+	}
+
+	/** Finds a show, season, or episode by TheTVDB id. */
+	byTvdbId(
+		tvdbId: string | number,
+		options?: LanguageOptions,
+	): Promise<FindResults> {
+		return this.byId(tvdbId, { ...options, external_source: "tvdb_id" });
 	}
 }

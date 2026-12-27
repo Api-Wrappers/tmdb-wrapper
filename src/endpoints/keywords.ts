@@ -1,45 +1,27 @@
-import {
-	BaseEndpoint,
-	type BelongingMovies,
-	type Keyword,
-	type KeywordsOptions,
-} from "../@types";
-import { type RequestConfig, withQuery } from "../utils";
+import type {
+	Keyword,
+	ListOptions,
+	Movie,
+	PageOf,
+	TMDBRequestOptions,
+} from "../types";
+import { Endpoint } from "./Endpoint";
 
-const BASE_KEYWORD = "/keyword";
-
-/**
- * Represents an endpoint for accessing keyword details and related movies.
- */
-export class KeywordsEndpoint extends BaseEndpoint {
-	/**
-	 * Retrieves details of a specific keyword asynchronously.
-	 *
-	 * @param {number} keywordId - The ID of the keyword.
-	 * @returns {Promise<Keyword>} A Promise that resolves with the details of
-	 * the keyword.
-	 */
-	details(keywordId: number, request?: RequestConfig): Promise<Keyword> {
-		return this.api.get<Keyword>(`${BASE_KEYWORD}/${keywordId}`, request);
+/** Keywords. */
+export class KeywordsEndpoint extends Endpoint {
+	/** A keyword by id. */
+	details(id: number, options?: TMDBRequestOptions): Promise<Keyword> {
+		return this.http.send("GET", `/keyword/${id}`, { options });
 	}
 
-	/**
-	 * Retrieves movies belonging to a specific keyword asynchronously.
-	 *
-	 * @param {number} keywordId - The ID of the keyword.
-	 * @param {KeywordsOptions} [options] - Optional parameters for refining the
-	 * search.
-	 * @returns {Promise<BelongingMovies>} A Promise that resolves with the
-	 * movies belonging to the keyword.
-	 */
+	/** Movies with a keyword. `discover.movie({ with_keywords })` can filter them further. */
 	belongingMovies(
-		keywordId: number,
-		options?: KeywordsOptions,
-		request?: RequestConfig,
-	): Promise<BelongingMovies> {
-		return this.api.get<BelongingMovies>(
-			`${BASE_KEYWORD}/${keywordId}/movies`,
-			withQuery(options, request),
-		);
+		id: number,
+		options?: ListOptions & { include_adult?: boolean },
+	): Promise<PageOf<Movie>> {
+		return this.http.send("GET", `/keyword/${id}/movies`, {
+			options,
+			defaults: ["language"],
+		});
 	}
 }

@@ -1,35 +1,21 @@
-import { BaseEndpoint, type Genres, type LanguageOption } from "../@types";
-import { type RequestConfig, withQuery } from "../utils";
+import type { Genres, LanguageOptions } from "../types";
+import { Endpoint } from "./Endpoint";
 
-/**
- * Represents an endpoint for retrieving genre information for movies and TV
- * shows.
- */
-export class GenreEndpoint extends BaseEndpoint {
-	/**
-	 * Retrieves genre information for movies asynchronously.
-	 *
-	 * @param {LanguageOption} [options] - Optional parameters for specifying the
-	 * language.
-	 * @returns {Promise<Genres>} A Promise that resolves with the genre
-	 * information for movies.
-	 */
-	movies(options?: LanguageOption, request?: RequestConfig): Promise<Genres> {
-		return this.api.get<Genres>(
-			"/genre/movie/list",
-			withQuery(options, request),
-		);
+/** Genre ids and names. They rarely change, so cache them. */
+export class GenreEndpoint extends Endpoint {
+	/** Movie genres. */
+	movies(options?: LanguageOptions): Promise<Genres> {
+		return this.http.send("GET", "/genre/movie/list", {
+			options,
+			defaults: ["language"],
+		});
 	}
 
-	/**
-	 * Retrieves genre information for TV shows asynchronously.
-	 *
-	 * @param {LanguageOption} [options] - Optional parameters for specifying the
-	 * language.
-	 * @returns {Promise<Genres>} A Promise that resolves with the genre
-	 * information for TV shows.
-	 */
-	tv(options?: LanguageOption, request?: RequestConfig): Promise<Genres> {
-		return this.api.get<Genres>("/genre/tv/list", withQuery(options, request));
+	/** TV genres. */
+	tv(options?: LanguageOptions): Promise<Genres> {
+		return this.http.send("GET", "/genre/tv/list", {
+			options,
+			defaults: ["language"],
+		});
 	}
 }
