@@ -1,6 +1,6 @@
 {
 	"name": "@api-wrappers/tmdb-wrapper",
-	"version": "4.0.0",
+	"version": "4.0.1",
 	"description": "Typed client for the whole TMDB v3 API: movies, TV shows, people, search, images, and watch providers, with rate limits and retries handled.",
 	"module": "./dist/index.mjs",
 	"type": "module",
