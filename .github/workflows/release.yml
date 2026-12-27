@@ -92,7 +92,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) && steps.changesets.outputs.pending == 'true'
         uses: changesets/action@v2
         with:
-          version: bun run version-packages
+          version-script: bun run version-packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
