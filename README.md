@@ -1,7 +1,7 @@
 <h1 align="center">@api-wrappers/tmdb-wrapper</h1>
 
 <p align="center">
-  A typed client for the whole TMDB v3 API, for Node.js, Bun, and TypeScript.
+  A typed TypeScript client for the whole TMDB v3 API.
 </p>
 
 <p align="center">
@@ -11,7 +11,12 @@
   <a href="https://github.com/Api-Wrappers/tmdb-wrapper/stargazers"><img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/api-wrappers/tmdb-wrapper"></a>
 </p>
 
-Get movies, TV shows, and people from [The Movie Database](https://www.themoviedb.org) with one client. It covers every v3 endpoint, its types are checked against real TMDB responses, and rate limits and retries are handled.
+Get movies, TV shows, people, images, and watch providers from [The Movie Database](https://www.themoviedb.org).
+
+- Covers every v3 endpoint, and is checked against TMDB's schema every week.
+- Types are tested against real responses.
+- Loads related data in one request, and the result's type matches.
+- Stays within TMDB's rate limit, and retries failed reads.
 
 > Upgrading from 3.x? See [Migrating to 4.0](./docs/migrating-to-v4.md).
 
@@ -115,7 +120,7 @@ try {
 
 Errors keep the HTTP status and TMDB's explanation. See [Error Handling](./docs/error-handling.md).
 
-## Guides
+## Docs
 
 | | |
 |---|---|
@@ -123,6 +128,7 @@ Errors keep the HTTP status and TMDB's explanation. See [Error Handling](./docs/
 | [Requests](./docs/requests.md) | Options, defaults, paging, filters, time limits, retries, caching, and testing |
 | [Endpoints](./docs/endpoints.md) | Every method |
 | [Examples](./docs/examples.md) | Detail pages, discovery, seasons, watchlists, and providers |
+| [Scripts](./examples/README.md) | Examples you can run |
 | [Images](./docs/image-utilities.md) | Image URLs and sizes |
 | [Error Handling](./docs/error-handling.md) | Error types and TMDB's own codes |
 | [Runtime Support](./docs/runtime-support.md) | Node.js, Bun, browsers, and module formats |
@@ -130,6 +136,8 @@ Errors keep the HTTP status and TMDB's explanation. See [Error Handling](./docs/
 | [Roadmap](./ROADMAP.md) and [Contributing](./CONTRIBUTING.md) | |
 
 TMDB asks apps to [credit it as the source](https://developer.themoviedb.org/docs/faq). This package is not endorsed or certified by TMDB.
+
+Using an AI coding tool? Point it at [llms.txt](./llms.txt).
 
 ## License
 

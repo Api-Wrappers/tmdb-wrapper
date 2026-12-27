@@ -1,5 +1,5 @@
 /**
- * Typechecks every TypeScript code block in README.md, docs/ and examples/ against the
+ * Typechecks every TypeScript code block in README.md, llms.txt, docs/ and examples/ against the
  * package source, so documented examples keep compiling as the API changes.
  *
  * Blocks that use `tmdb` without creating it get a `TMDB` declaration.
@@ -33,6 +33,7 @@ mkdirSync(OUT_DIR);
 const sources = new Map<string, string>();
 for (const file of [
 	join(ROOT, "README.md"),
+	join(ROOT, "llms.txt"),
 	...markdownFiles(join(ROOT, "docs")),
 ]) {
 	const markdown = readFileSync(file, "utf8");

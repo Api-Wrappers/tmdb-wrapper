@@ -1,0 +1,49 @@
+# @api-wrappers/tmdb-wrapper
+
+> Typed TypeScript client for the whole TMDB v3 API: movies, TV shows, people, search, images, and watch providers. Handles rate limits and retries. Node.js 22+ and Bun; in browsers through your own server.
+
+Install with `npm install @api-wrappers/tmdb-wrapper`. This describes version 4. The linked files are also in the installed package, under `docs/` and `examples/`.
+
+```ts
+import { imageUrl, isNotFoundError, paginatePages, TMDB } from "@api-wrappers/tmdb-wrapper";
+
+const tmdb = new TMDB(process.env.TMDB_ACCESS_TOKEN!);
+
+const movie = await tmdb.movies.details(550, { append: ["credits", "videos"] });
+console.log(movie.title, movie.credits.cast[0]?.name, imageUrl(movie.poster_path, "w342"));
+
+const { results } = await tmdb.search.multi({ query: "Blade Runner" });
+
+const popular = paginatePages((page) => tmdb.movies.popular({ page }), { maxItems: 100 });
+for await (const item of popular) console.log(item.title);
+```
+
+Things that are easy to get wrong:
+
+- `new TMDB(token)` takes the long read access token (`eyJ...`). For the 32-character API key, use `new TMDB({ apiKey })`.
+- Ids come first, and everything optional goes in one object at the end, under TMDB's own names: `details(550, { language: "de-DE" })`.
+- Use `append` to load related data in one request instead of several calls. The result's type follows it. Hyphenated and slashed names stay as they are: `movie["watch/providers"]`.
+- Movies have `title` and `release_date`; TV shows have `name` and `first_air_date`. Narrow mixed results with `isMovie`, `isTv`, and `isPerson`.
+- Image paths are not URLs. Pass them to `imageUrl(path, size)`, which returns `null` without a path.
+- In filters, an array means all of them and `{ or: [28, 12] }` means any of them.
+- Episodes take an object: `tvEpisodes.details({ tvShowID, seasonNumber, episodeNumber })`. Load many seasons with `tvSeasons.many(showId, numbers)`.
+- Ratings, lists, and accounts need a session: `tmdb.withSession({ sessionId })`.
+- TMDB serves at most 500 pages, whatever `total_pages` says.
+- Failed requests throw. Check with guards such as `isNotFoundError(error)`.
+- Credentials in a browser bundle are public. Set `baseUrl` to your own server instead.
+
+## Docs
+
+- [Authentication](https://raw.githubusercontent.com/Api-Wrappers/tmdb-wrapper/main/docs/authentication.md): credentials, signing in users, and fixing rejected credentials
+- [Requests](https://raw.githubusercontent.com/Api-Wrappers/tmdb-wrapper/main/docs/requests.md): options, paging, filters, time limits, retries, caching, and testing
+- [Endpoints](https://raw.githubusercontent.com/Api-Wrappers/tmdb-wrapper/main/docs/endpoints.md): every method, by group
+- [Examples](https://raw.githubusercontent.com/Api-Wrappers/tmdb-wrapper/main/docs/examples.md): detail pages, discovery, seasons, watchlists, and providers
+- [Images](https://raw.githubusercontent.com/Api-Wrappers/tmdb-wrapper/main/docs/image-utilities.md): image URLs and sizes
+- [Error Handling](https://raw.githubusercontent.com/Api-Wrappers/tmdb-wrapper/main/docs/error-handling.md): error types, and TMDB's own codes
+- [Runtime Support](https://raw.githubusercontent.com/Api-Wrappers/tmdb-wrapper/main/docs/runtime-support.md): Node.js, Bun, browsers, and module formats
+
+## Optional
+
+- [Search and discover example](https://raw.githubusercontent.com/Api-Wrappers/tmdb-wrapper/main/examples/search-and-discover.ts): a script with filters and paging
+- [Migrating to 4.0](https://raw.githubusercontent.com/Api-Wrappers/tmdb-wrapper/main/docs/migrating-to-v4.md): every breaking change from 3.x
+- [TMDB's API docs](https://developer.themoviedb.org/reference/intro/getting-started): what each field means

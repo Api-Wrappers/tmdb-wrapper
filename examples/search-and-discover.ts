@@ -1,4 +1,4 @@
-import { isMovie, isTv, paginatePages, TMDB } from "../src";
+import { isMovie, isTv, paginatePages, TMDB } from "@api-wrappers/tmdb-wrapper";
 
 const tmdb = new TMDB({
 	accessToken: process.env.TMDB_ACCESS_TOKEN,

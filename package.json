@@ -35,6 +35,7 @@
 		"docs",
 		"!docs/issue-drafts.md",
 		"examples",
+		"llms.txt",
 		"README.md",
 		"CHANGELOG.md",
 		"LICENSE"

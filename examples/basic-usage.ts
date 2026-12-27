@@ -1,4 +1,4 @@
-import { isNotFoundError, TMDB } from "../src";
+import { isNotFoundError, TMDB } from "@api-wrappers/tmdb-wrapper";
 
 const tmdb = new TMDB({
 	accessToken: process.env.TMDB_ACCESS_TOKEN,
