@@ -1,4 +1,4 @@
-import { IMAGE_SIZES, imageUrl, TMDB } from "../src";
+import { IMAGE_SIZES, imageUrl, TMDB } from "@api-wrappers/tmdb-wrapper";
 
 const tmdb = new TMDB({ accessToken: process.env.TMDB_ACCESS_TOKEN });
 
