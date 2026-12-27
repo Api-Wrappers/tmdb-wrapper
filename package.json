@@ -99,7 +99,7 @@
 		"unrun": "^0.3.0"
 	},
 	"dependencies": {
-		"@api-wrappers/api-core": "^2.0.0-next.0"
+		"@api-wrappers/api-core": "^2.0.0"
 	},
 	"sideEffects": false
 }

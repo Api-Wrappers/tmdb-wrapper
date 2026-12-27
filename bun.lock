@@ -5,7 +5,7 @@
     "": {
       "name": "@api-wrappers/tmdb-wrapper",
       "dependencies": {
-        "@api-wrappers/api-core": "^2.0.0-next.0",
+        "@api-wrappers/api-core": "^2.0.0",
       },
       "devDependencies": {
         "@arethetypeswrong/cli": "^0.18.6",
@@ -23,7 +23,7 @@
   "packages": {
     "@andrewbranch/untar.js": ["@andrewbranch/untar.js@1.0.4", "", {}, "sha512-pVXSwPsLuw8IGLo2Di0EaOfsk+ntVvpkk942J/sHYIkwvtKUakEcPh7HBgZ6tuimgzKSEHgCvO4XgQ05DEbwDw=="],
 
-    "@api-wrappers/api-core": ["@api-wrappers/api-core@2.0.0-next.0", "", {}, "sha512-43rR1av8iqljgNzbTd6o5M7PUK9X+ba0g5040Dc8Ogh2z2bWrKsCguK32ObySlyHv5HqaUH/XE08dkPaeqmebQ=="],
+    "@api-wrappers/api-core": ["@api-wrappers/api-core@2.0.0", "", {}, "sha512-8SZU9aQg0SwYAHolahHTkDWmOfOVaYiEQwEuqHyciwCaHGRtsd3CxNdymTXO86T0tgh2gIVSyyXq8p034XYv9A=="],
 
     "@arethetypeswrong/cli": ["@arethetypeswrong/cli@0.18.6", "", { "dependencies": { "@arethetypeswrong/core": "0.18.5", "chalk": "^4.1.2", "cli-table3": "^0.6.3", "commander": "^10.0.1", "marked": "^9.1.2", "marked-terminal": "^7.1.0", "semver": "^7.5.4" }, "bin": { "attw": "./dist/index.js" } }, "sha512-ajZVrYLevYHpVv2Hp5NA9H4Q6JfyWqpFPpFXKYw68pTuzhnI5carm3DXFGku1uoVOJhrK8aPWas8ZSYLzGUvcQ=="],
 
