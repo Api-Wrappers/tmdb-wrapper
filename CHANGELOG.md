@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.1
+
+### Patch Changes
+
+- 4788a76: Clearer README, examples that also run from the installed package, a watch provider example, and an `llms.txt` for AI coding tools. No code changes.
+
 ## 4.0.0
 
 ### Major Changes
